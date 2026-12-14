@@ -1,0 +1,8 @@
+{
+  "name": "Remix Raikan Cinta | Izzuddin \u0026 Shazmieliaa",
+  "description": "Digital wedding invitation for Izzuddin \u0026 Shazmieliaa featuring botanical floral framing, live countdown, event schedule, and interactive location details.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
