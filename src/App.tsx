@@ -161,7 +161,7 @@ export default function App() {
     <div className="min-h-screen bg-[#ffefdd] text-[#516337] relative selection:bg-[#516337]/15">
       <audio ref={audioRef} loop preload="none">
         <source
-          src="public/assets/aistudio/CHRISTINA PERRI - A THOUSAND YEARS (INSTRUMENTAL).mp3"
+          src="/assets/aistudio/thousand-years.mp3"
           type="audio/mpeg"
         />
       </audio>
