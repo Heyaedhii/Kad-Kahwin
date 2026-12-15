@@ -211,9 +211,9 @@ export default function App() {
             <p className="font-serif-editorial italic text-base text-[#687752] mb-1">
               di
             </p>
-            <!--p className="text-sm sm:text-base tracking-[0.18em] uppercase font-semibold text-[#516337] leading-snug mb-8 max-w-[230px]">
+            <p className="text-sm sm:text-base tracking-[0.18em] uppercase font-semibold text-[#516337] leading-snug mb-8 max-w-[230px]">
               Kampung Surau Haji Daud
-            </p-->
+            </p>
 
             <button
               type="button"
