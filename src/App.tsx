@@ -179,9 +179,9 @@ export default function App() {
               Raikan Cinta
             </p>
 
-            <h1 className="font-script text-[3.5rem] sm:text-[4.25rem] leading-[1.06] text-[#516337] font-normal">
+            <h1 className="font-['Dr_Sugiyama',cursive] text-[49px] leading-[50px] text-[#516337] font-normal">
               Izzuddin
-              <span className="block text-[2.25rem] sm:text-[2.6rem] my-1 font-serif-editorial italic">
+              <span className="block text-[2.25rem] sm:text-[2.6rem] leading-[43px] my-1 font-serif-editorial italic">
                 &amp;
               </span>
               Shazmieliaa
@@ -189,29 +189,29 @@ export default function App() {
 
             {/* Date Lockup matching reference card */}
             <div className="mt-9 mb-6 w-full max-w-[280px]">
-              <p className="text-sm tracking-[0.24em] uppercase font-medium text-[#516337] mb-1">
+              <p className="font-['Libre_Baskerville',serif] text-sm tracking-[0.24em] uppercase font-medium text-[#516337] mb-1">
                 Mac
               </p>
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                <div className="border-y border-[#516337]/60 py-1.5 text-xs sm:text-sm tracking-[0.18em] uppercase font-medium">
+                <div className="border-y border-[#516337]/60 py-1.5 text-xs sm:text-sm tracking-[0.18em] uppercase font-bold font-['Libre_Baskerville',serif]">
                   Sabtu
                 </div>
-                <span className="text-[2.75rem] sm:text-[3.2rem] font-semibold leading-none text-[#516337] tabular-nums-clean px-1">
+                <span className="font-['Libre_Baskerville',serif] text-[2.75rem] sm:text-[3.2rem] font-semibold leading-none text-[#516337] tabular-nums-clean px-1">
                   13
                 </span>
-                <div className="border-y border-[#516337]/60 py-1.5 text-xs sm:text-sm tracking-[0.16em] uppercase font-medium">
+                <div className="border-y border-[#516337]/60 py-1.5 text-xs sm:text-sm tracking-[0.16em] uppercase font-medium font-['Libre_Baskerville',serif]">
                   At 12PM
                 </div>
               </div>
-              <p className="text-base tracking-[0.26em] font-medium text-[#516337] mt-1.5 tabular-nums-clean">
+              <p className="font-['Libre_Baskerville',serif] text-base tracking-[0.26em] font-medium text-[#516337] mt-1.5 tabular-nums-clean">
                 2027
               </p>
             </div>
 
-            <p className="font-serif-editorial italic text-base text-[#687752] mb-1">
+            <p className="font-serif-editorial font-normal italic text-base text-[#687752] mb-1">
               di
             </p>
-            <p className="text-sm sm:text-base tracking-[0.18em] uppercase font-semibold text-[#516337] leading-snug mb-8 max-w-[230px]">
+            <p className="text-[13px] tracking-[0.18em] uppercase font-bold text-[#516337] leading-snug mb-8 max-w-[230px]">
               Kampung Surau Haji Daud
             </p>
 
