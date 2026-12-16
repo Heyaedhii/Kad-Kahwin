@@ -525,9 +525,20 @@ export default function App() {
                   transition={{ duration: 0.55, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
                   className="text-base sm:text-lg text-[#687752] leading-relaxed"
                 >
-                  Dengan penuh kesyukuran ke hadrat Ilahi, kami sekeluarga
-                  menjemput Dato&apos; / Datin / Tuan / Puan / Encik / Cik ke
-                  majlis perkahwinan
+                  Dengan penuh kesyukuran ke hadrat Ilahi, kami 
+                </motion.p>
+
+                <motion.p
+                    initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{ duration: 0.75, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                    className="font-script text-[1.5rem] sm:text-[2.0rem] leading-[1.2] text-[#516337] font-normal animate-script-glow"
+                  >
+                    Mazlan bin Ismail
+                    <span className="block font-serif-editorial italic text-2xl my-1 text-[#c75b12]">
+                      &amp;
+                    </span>
+                    Rohaya binti A Rahman
                 </motion.p>
 
                 <motion.p
@@ -536,7 +547,6 @@ export default function App() {
                   transition={{ duration: 0.55, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
                   className="text-base sm:text-lg text-[#687752] leading-relaxed"
                 >
-                  Dengan penuh kesyukuran ke hadrat Ilahi, kami sekeluarga
                   menjemput Dato&apos; / Datin / Tuan / Puan / Encik / Cik ke
                   majlis perkahwinan
                 </motion.p>
@@ -555,13 +565,6 @@ export default function App() {
                     Nurul Shazmieliaa binti Ab Wahab
                   </motion.h1>
                 </div>
-
-                  <p className="text-base sm:text-lg text-[#516337] font-medium">
-                    Sabtu, 13 Mac 2027 · 12:00 Tengah Hari – 4:00 Petang
-                  </p>
-                  <p className="text-base text-[#687752] mt-1">
-                    Kampung Surau Haji Daud, Kuala Terengganu
-                  </p>
                 </div>
 
                 {/* Live Countdown */}
