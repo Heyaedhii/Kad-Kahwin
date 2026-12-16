@@ -530,12 +530,23 @@ export default function App() {
                   majlis perkahwinan
                 </motion.p>
 
+                <motion.p
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                  className="text-base sm:text-lg text-[#687752] leading-relaxed"
+                >
+                  Dengan penuh kesyukuran ke hadrat Ilahi, kami sekeluarga
+                  menjemput Dato&apos; / Datin / Tuan / Puan / Encik / Cik ke
+                  majlis perkahwinan
+                </motion.p>
+
                 <div className="my-7 py-6 border-y border-[#ffe3be]">
                   <motion.h1
                     initial={{ opacity: 0, scale: 0.96, y: 10 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     transition={{ duration: 0.75, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                    className="font-script text-[2.25rem] sm:text-[2.75rem] leading-[1.2] text-[#516337] font-normal animate-script-glow"
+                    className="font-script text-[2.15rem] sm:text-[2.65rem] leading-[1.2] text-[#516337] font-normal animate-script-glow"
                   >
                     Muhammad Izzuddin bin Mazlan
                     <span className="block font-serif-editorial italic text-2xl my-1 text-[#c75b12]">
