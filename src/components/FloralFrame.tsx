@@ -1,8 +1,61 @@
-import { useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 
-const FLORAL_SOURCE = '/assets/aistudio/flower_frame_1e4575b5.png';
+const GOLD_FLORAL_SOURCE = '/assets/aistudio/3_5e8d1d4b.png';
+const PAINTED_FLORAL_SOURCE = '/assets/aistudio/4_b9e4d3d4.png';
 
-function removeWhiteBackground(img: HTMLImageElement): HTMLCanvasElement {
+const PETALS = [
+  { left: '8%', size: 11, duration: '15s', delay: '0s', color: '#e69848' },
+  { left: '19%', size: 9, duration: '18s', delay: '-4s', color: '#fff8ee' },
+  { left: '31%', size: 10, duration: '14s', delay: '-9s', color: '#d7a85c' },
+  { left: '46%', size: 8, duration: '19s', delay: '-2s', color: '#fff8ee' },
+  { left: '58%', size: 11, duration: '16s', delay: '-11s', color: '#e69848' },
+  { left: '72%', size: 9, duration: '17s', delay: '-6s', color: '#d7a85c' },
+  { left: '84%', size: 10, duration: '15s', delay: '-13s', color: '#fff8ee' },
+  { left: '93%', size: 8, duration: '18s', delay: '-7s', color: '#e69848' },
+];
+
+function cropCanvasToOpaque(canvas: HTMLCanvasElement): HTMLCanvasElement {
+  const { width, height } = canvas;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return canvas;
+
+  const { data } = ctx.getImageData(0, 0, width, height);
+  let minX = width;
+  let minY = height;
+  let maxX = -1;
+  let maxY = -1;
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (data[(y * width + x) * 4 + 3] > 8) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  if (maxX < minX || maxY < minY) return canvas;
+
+  const pad = 4;
+  const sx = Math.max(0, minX - pad);
+  const sy = Math.max(0, minY - pad);
+  const sw = Math.min(width - sx, maxX - minX + 1 + pad * 2);
+  const sh = Math.min(height - sy, maxY - minY + 1 + pad * 2);
+
+  const cropped = document.createElement('canvas');
+  cropped.width = sw;
+  cropped.height = sh;
+  const croppedCtx = cropped.getContext('2d');
+  if (!croppedCtx) return canvas;
+
+  croppedCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+  return cropped;
+}
+
+function processGoldLineArt(img: HTMLImageElement): HTMLCanvasElement {
   const width = img.naturalWidth;
   const height = img.naturalHeight;
   const canvas = document.createElement('canvas');
@@ -17,39 +70,42 @@ function removeWhiteBackground(img: HTMLImageElement): HTMLCanvasElement {
   const data = imageData.data;
   const total = width * height;
 
-  // Mask: 1 = transparent background
-  const bgMask = new Uint8Array(total);
+  for (let i = 0; i < total; i++) {
+    const p = i * 4;
+    const r = data[p];
+    const g = data[p + 1];
+    const b = data[p + 2];
+    const minC = Math.min(r, g, b);
+    const maxC = Math.max(r, g, b);
 
-  // 1. Gold line-art corners (top-right & bottom-left): key out all white/near-white
-  // so enclosed petals inside the gold outlines also become transparent.
-  const isGoldLineArtZone = (x: number, y: number) =>
-    (x >= width * 0.45 && y <= height * 0.36) ||
-    (x <= width * 0.55 && y >= height * 0.64);
-
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (!isGoldLineArtZone(x, y)) continue;
-      const idx = y * width + x;
-      const p = idx * 4;
-      const r = data[p];
-      const g = data[p + 1];
-      const b = data[p + 2];
-      const minC = Math.min(r, g, b);
-      const maxC = Math.max(r, g, b);
-
-      if (minC >= 244 && maxC - minC <= 18) {
-        data[p + 3] = 0;
-        bgMask[idx] = 1;
-      } else if (minC >= 195 && maxC - minC <= 45) {
-        const t = (244 - minC) / (244 - 195);
-        data[p + 3] = Math.round(Math.max(0, Math.min(1, t)) * 255);
-      }
+    if (minC >= 244 && maxC - minC <= 18) {
+      data[p + 3] = 0;
+    } else if (minC >= 195 && maxC - minC <= 45) {
+      const t = (244 - minC) / (244 - 195);
+      data[p + 3] = Math.round(Math.max(0, Math.min(1, t)) * 255);
     }
   }
 
-  // 2. Painted floral corners (top-left & bottom-right):
-  // Flood-fill from the open center canvas and perimeter white pixels so
-  // painted cream/white jasmine & chamomile petals stay opaque.
+  ctx.putImageData(imageData, 0, 0);
+  return cropCanvasToOpaque(canvas);
+}
+
+function processPaintedFloral(img: HTMLImageElement): HTMLCanvasElement {
+  const width = img.naturalWidth;
+  const height = img.naturalHeight;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return canvas;
+
+  ctx.drawImage(img, 0, 0);
+  const imageData = ctx.getImageData(0, 0, width, height);
+  const data = imageData.data;
+  const total = width * height;
+
+  const bgMask = new Uint8Array(total);
   const visited = new Uint8Array(total);
   const queue = new Int32Array(total);
   let head = 0;
@@ -75,8 +131,6 @@ function removeWhiteBackground(img: HTMLImageElement): HTMLCanvasElement {
     }
   };
 
-  // Seed from image center and white border edges
-  enqueue(Math.floor(width / 2), Math.floor(height / 2));
   for (let x = 0; x < width; x++) {
     enqueue(x, 0);
     enqueue(x, height - 1);
@@ -115,11 +169,11 @@ function removeWhiteBackground(img: HTMLImageElement): HTMLCanvasElement {
     }
   }
 
-  // 3. Soften 1px anti-aliased fringe pixels bordering the transparent background
+  // Soften 1px anti-aliased fringe pixels bordering the transparent background
   for (let y = 1; y < height - 1; y++) {
     for (let x = 1; x < width - 1; x++) {
       const idx = y * width + x;
-      if (bgMask[idx] || isGoldLineArtZone(x, y)) continue;
+      if (bgMask[idx]) continue;
 
       const touchesBg =
         bgMask[idx - 1] ||
@@ -143,51 +197,115 @@ function removeWhiteBackground(img: HTMLImageElement): HTMLCanvasElement {
   }
 
   ctx.putImageData(imageData, 0, 0);
-  return canvas;
+  return cropCanvasToOpaque(canvas);
+}
+
+function loadProcessedAsset(
+  src: string,
+  processor: (img: HTMLImageElement) => HTMLCanvasElement
+): Promise<{ url: string; shouldRevoke: boolean }> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = src;
+
+    img.onload = () => {
+      try {
+        const canvas = processor(img);
+        canvas.toBlob((blob) => {
+          if (blob) {
+            resolve({ url: URL.createObjectURL(blob), shouldRevoke: true });
+          } else {
+            resolve({
+              url: canvas.toDataURL('image/png'),
+              shouldRevoke: false,
+            });
+          }
+        }, 'image/png');
+      } catch {
+        resolve({ url: src, shouldRevoke: false });
+      }
+    };
+
+    img.onerror = () => reject(new Error(`Failed to load ${src}`));
+  });
+}
+
+export function FloatingPetals() {
+  return (
+    <div
+      className="fixed inset-0 pointer-events-none z-20 overflow-hidden"
+      aria-hidden="true"
+    >
+      {PETALS.map((petal, index) => (
+        <span
+          key={index}
+          className="animate-petal absolute top-0 pointer-events-none"
+          style={
+            {
+              left: petal.left,
+              '--petal-duration': petal.duration,
+              '--petal-delay': petal.delay,
+            } as CSSProperties
+          }
+        >
+          <svg
+            width={petal.size}
+            height={petal.size * 1.4}
+            viewBox="0 0 12 17"
+            fill="none"
+          >
+            <path
+              d="M6 0C9.5 4 12 8.2 10.5 12.6C9.5 15.2 7.5 16.5 6 16.5C4.5 16.5 2.5 15.2 1.5 12.6C0 8.2 2.5 4 6 0Z"
+              fill={petal.color}
+              fillOpacity="0.72"
+            />
+          </svg>
+        </span>
+      ))}
+    </div>
+  );
 }
 
 /**
- * Botanical four-corner frame extracted from the floral artwork:
+ * Botanical four-corner frame built from the standalone floral clusters:
  * - Top-left & bottom-right: marigold, white jasmine, chamomile & olive foliage
  * - Top-right & bottom-left: delicate gold line-art botanicals
  */
 export function FloralFrame() {
-  const [transparentSrc, setTransparentSrc] = useState<string>('');
+  const [goldSrc, setGoldSrc] = useState<string>('');
+  const [paintedSrc, setPaintedSrc] = useState<string>('');
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
-    let objectUrl = '';
+    const urlsToRevoke: string[] = [];
 
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.src = FLORAL_SOURCE;
-
-    img.onload = () => {
-      if (!active) return;
-      try {
-        const canvas = removeWhiteBackground(img);
-        canvas.toBlob((blob) => {
-          if (!active) return;
-          if (blob) {
-            objectUrl = URL.createObjectURL(blob);
-            setTransparentSrc(objectUrl);
-          } else {
-            setTransparentSrc(canvas.toDataURL('image/png'));
-          }
-        }, 'image/png');
-      } catch {
-        if (active) setTransparentSrc(FLORAL_SOURCE);
-      }
-    };
-
-    img.onerror = () => {
-      if (active) setImageFailed(true);
-    };
+    Promise.all([
+      loadProcessedAsset(GOLD_FLORAL_SOURCE, processGoldLineArt),
+      loadProcessedAsset(PAINTED_FLORAL_SOURCE, processPaintedFloral),
+    ])
+      .then(([goldResult, paintedResult]) => {
+        if (!active) {
+          if (goldResult.shouldRevoke) URL.revokeObjectURL(goldResult.url);
+          if (paintedResult.shouldRevoke)
+            URL.revokeObjectURL(paintedResult.url);
+          return;
+        }
+        if (goldResult.shouldRevoke) urlsToRevoke.push(goldResult.url);
+        if (paintedResult.shouldRevoke) urlsToRevoke.push(paintedResult.url);
+        setGoldSrc(goldResult.url);
+        setPaintedSrc(paintedResult.url);
+      })
+      .catch(() => {
+        if (active) setImageFailed(true);
+      });
 
     return () => {
       active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      for (const url of urlsToRevoke) {
+        URL.revokeObjectURL(url);
+      }
     };
   }, []);
 
@@ -227,7 +345,7 @@ export function FloralFrame() {
     );
   }
 
-  if (!transparentSrc) {
+  if (!goldSrc || !paintedSrc) {
     return null;
   }
 
@@ -237,71 +355,67 @@ export function FloralFrame() {
       aria-hidden="true"
     >
       {/* Top-Left: Marigold, Jasmine, Chamomile & Olive Leaves */}
-      <div
-        className="absolute top-0 left-0 w-[38vw] min-w-[140px] max-w-[270px] lg:max-w-[320px] overflow-hidden"
-        style={{
-          aspectRatio: '533 / 979',
-          clipPath:
-            'polygon(0% 0%, 100% 0%, 100% 32%, 50% 39%, 50% 100%, 0% 100%)',
-        }}
-      >
-        <img
-          src={transparentSrc}
-          alt=""
-          className="absolute top-0 left-0 max-w-none select-none"
-          style={{ width: '232.56%', height: 'auto' }}
-        />
+      <div className="absolute top-0 left-0 w-[62vw] min-w-[220px] max-w-[380px] lg:max-w-[460px]">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          className="animate-floral-tl"
+        >
+          <img
+            src={paintedSrc}
+            alt=""
+            className="w-full h-auto block select-none -translate-x-[30%] -translate-y-[7%] rotate-180"
+          />
+        </motion.div>
       </div>
 
       {/* Top-Right: Gold Line-Art Botanicals */}
-      <div
-        className="absolute top-0 right-0 w-[38vw] min-w-[140px] max-w-[260px] lg:max-w-[310px] overflow-hidden"
-        style={{
-          aspectRatio: '558 / 542',
-          clipPath:
-            'polygon(0% 0%, 100% 0%, 100% 100%, 53.3% 100%, 53.3% 58%, 0% 58%)',
-        }}
-      >
-        <img
-          src={transparentSrc}
-          alt=""
-          className="absolute top-0 right-0 max-w-none select-none"
-          style={{ width: '222.22%', height: 'auto' }}
-        />
+      <div className="absolute top-0 right-0 w-[48vw] min-w-[180px] max-w-[320px] lg:max-w-[390px]">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+          className="animate-floral-tr"
+        >
+          <img
+            src={goldSrc}
+            alt=""
+            className="w-full h-auto block select-none translate-x-[12%] -translate-y-[10%] rotate-180"
+          />
+        </motion.div>
       </div>
 
       {/* Bottom-Left: Gold Line-Art Botanicals */}
-      <div
-        className="absolute bottom-0 left-0 w-[38vw] min-w-[140px] max-w-[260px] lg:max-w-[310px] overflow-hidden"
-        style={{
-          aspectRatio: '558 / 524',
-          clipPath:
-            'polygon(0% 0%, 47.7% 0%, 47.7% 53.3%, 100% 53.3%, 100% 100%, 0% 100%)',
-        }}
-      >
-        <img
-          src={transparentSrc}
-          alt=""
-          className="absolute bottom-0 left-0 max-w-none select-none"
-          style={{ width: '222.22%', height: 'auto' }}
-        />
+      <div className="absolute bottom-0 left-0 w-[48vw] min-w-[180px] max-w-[320px] lg:max-w-[390px]">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          className="animate-floral-bl"
+        >
+          <img
+            src={goldSrc}
+            alt=""
+            className="w-full h-auto block select-none -translate-x-[12%] translate-y-[10%]"
+          />
+        </motion.div>
       </div>
 
       {/* Bottom-Right: Marigold, Jasmine, Chamomile & Olive Leaves */}
-      <div
-        className="absolute bottom-0 right-0 w-[36vw] min-w-[135px] max-w-[255px] lg:max-w-[305px] overflow-hidden"
-        style={{
-          aspectRatio: '508 / 996',
-          clipPath:
-            'polygon(47.5% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 75.4%, 47.5% 75.4%)',
-        }}
-      >
-        <img
-          src={transparentSrc}
-          alt=""
-          className="absolute bottom-0 right-0 max-w-none select-none"
-          style={{ width: '243.9%', height: 'auto' }}
-        />
+      <div className="absolute bottom-0 right-0 w-[62vw] min-w-[220px] max-w-[380px] lg:max-w-[460px]">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.9, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+          className="animate-floral-br"
+        >
+          <img
+            src={paintedSrc}
+            alt=""
+            className="w-full h-auto block select-none translate-x-[30%] translate-y-[7%]"
+          />
+        </motion.div>
       </div>
     </div>
   );

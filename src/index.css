@@ -3,7 +3,7 @@
 :root {
   --ivory-base: #ffefdd;
   --arch-bg: #fff5e9;
-  --arch-border: #f0cca8;
+  --arch-border: #ffe3be;
   --ink-olive: #516337;
   --ink-dark: #3d4b29;
   --marigold-accent: #c75b12;
@@ -41,8 +41,112 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes floral-sway-tl {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(1.3deg) translate3d(3px, 4px, 0);
+  }
+}
+
+@keyframes floral-sway-tr {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(-1.4deg) translate3d(-3px, 3px, 0);
+  }
+}
+
+@keyframes floral-sway-bl {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(1.2deg) translate3d(3px, -3px, 0);
+  }
+}
+
+@keyframes floral-sway-br {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(-1.3deg) translate3d(-3px, -4px, 0);
+  }
+}
+
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.65;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(36px, 108vh, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes soft-glow-breathe {
+  0%, 100% {
+    text-shadow: 0 0 0 rgba(201, 161, 93, 0);
+  }
+  50% {
+    text-shadow: 0 2px 18px rgba(201, 161, 93, 0.32);
+  }
+}
+
+.animate-floral-tl {
+  transform-origin: top left;
+  animation: floral-sway-tl 7.5s ease-in-out infinite;
+}
+
+.animate-floral-tr {
+  transform-origin: top right;
+  animation: floral-sway-tr 8.4s ease-in-out infinite;
+}
+
+.animate-floral-bl {
+  transform-origin: bottom left;
+  animation: floral-sway-bl 8.8s ease-in-out infinite;
+}
+
+.animate-floral-br {
+  transform-origin: bottom right;
+  animation: floral-sway-br 7.9s ease-in-out infinite;
+}
+
+.animate-petal {
+  animation: petal-fall var(--petal-duration, 14s) linear var(--petal-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-script-glow {
+  animation: soft-glow-breathe 5.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .animate-floral-tl,
+  .animate-floral-tr,
+  .animate-floral-bl,
+  .animate-floral-br,
+  .animate-petal,
+  .animate-script-glow {
+    animation: none !important;
+  }
+
+  .animate-petal {
+    display: none;
   }
 }
