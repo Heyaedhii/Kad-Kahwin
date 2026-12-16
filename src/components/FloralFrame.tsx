@@ -371,7 +371,7 @@ export function FloralFrame() {
       </div>
 
       {/* Top-Right: Gold Line-Art Botanicals */}
-      <div className="absolute top-0 right-0 w-[48vw] min-w-[180px] max-w-[320px] lg:max-w-[390px]">
+      <div className="absolute top-0 -right-[1cm] w-[70vw] min-w-[260px] max-w-[465px] lg:max-w-[565px]">
         <motion.div
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -387,7 +387,7 @@ export function FloralFrame() {
       </div>
 
       {/* Bottom-Left: Gold Line-Art Botanicals */}
-      <div className="absolute bottom-0 left-0 w-[48vw] min-w-[180px] max-w-[320px] lg:max-w-[390px]">
+      <div className="absolute bottom-0 -left-[1cm] w-[70vw] min-w-[260px] max-w-[465px] lg:max-w-[565px]">
         <motion.div
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}

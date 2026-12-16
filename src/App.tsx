@@ -411,7 +411,7 @@ export default function App() {
               initial={{ opacity: 0, y: 14, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.85, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="font-['Dr_Sugiyama',cursive] text-[49px] leading-[50px] text-[#516337] font-normal animate-script-glow"
+              className="font-script text-[49px] leading-[50px] text-[#516337] font-normal animate-script-glow"
             >
               Izzuddin
               <span className="block text-[2.25rem] sm:text-[2.6rem] leading-[43px] my-1 font-serif-editorial italic">
@@ -438,7 +438,7 @@ export default function App() {
                   20
                 </span>
                 <div className="border-y border-[#516337]/60 py-1.5 text-xs sm:text-sm tracking-[0.16em] uppercase font-medium font-['Libre_Baskerville',serif]">
-                  11 AM
+                  11 pagi
                 </div>
               </div>
               <p className="font-['Libre_Baskerville',serif] text-base tracking-[0.26em] font-medium text-[#516337] mt-1.5 tabular-nums-clean">
@@ -512,18 +512,20 @@ export default function App() {
                 </div>
 
                 <motion.p
+                  dir="rtl"
+                  lang="ar"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                  className="text-sm tracking-[0.22em] uppercase font-semibold text-[#c75b12] mb-3"
+                  className="font-['Aref_Ruqaa','Amiri',serif] text-[1.9rem] sm:text-[2.25rem] leading-[1.7] font-normal text-[#516337] mb-4 select-none"
                 >
-                  Assalamualaikum W.B.T
+                  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
                 </motion.p>
                 <motion.p
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.55, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                  className="text-base sm:text-lg text-[#687752] leading-relaxed"
+                  className="text-[14px] sm:text-[16px] text-[#687752] leading-relaxed mb-4"
                 >
                   Dengan penuh kesyukuran ke hadrat Ilahi, kami 
                 </motion.p>
@@ -545,7 +547,7 @@ export default function App() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.55, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                  className="text-base sm:text-lg text-[#687752] leading-relaxed"
+                  className="text-[14px] sm:text-[16px] text-[#687752] leading-relaxed mt-4"
                 >
                   menjemput Dato&apos; / Datin / Tuan / Puan / Encik / Cik ke
                   majlis perkahwinan
@@ -634,18 +636,18 @@ export default function App() {
                     transition={{ duration: 0.6, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
                     className="font-script text-[2.75rem] leading-tight text-[#516337] mb-3 animate-script-glow"
                   >
-                    Maklumat Majlis
+                    Aturcara Majlis
                   </motion.h2>
                   <FloralDivider className="mb-5" />
 
-                  <div className="space-y-2 text-base sm:text-lg text-[#516337]">
+                  <div className="space-y-2 text-[14px] sm:text-[16px] text-[#516337]">
                     <p>
                       <span className="font-semibold">Tarikh:</span> Sabtu, 13
                       Mac 2027
                     </p>
                     <p>
                       <span className="font-semibold">Jamuan Makan:</span>{' '}
-                      12:00 Tengah Hari – 4:00 Petang
+                      11:00 Pagi – 4:00 Petang
                     </p>
                     <p>
                       <span className="font-semibold">Ketibaan Pengantin:</span>{' '}
@@ -661,10 +663,10 @@ export default function App() {
                       Lokasi Majlis
                     </span>
                   </div>
-                  <p className="text-lg font-semibold text-[#516337]">
+                  <p className="text-[16px] font-semibold text-[#516337]">
                     Kampung Surau Haji Daud
                   </p>
-                  <p className="text-base text-[#687752]">
+                  <p className="text-[14px] text-[#687752]">
                     21070 Kuala Terengganu, Terengganu
                   </p>
 
