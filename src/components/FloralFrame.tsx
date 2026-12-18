@@ -267,6 +267,80 @@ export function FloatingPetals() {
   );
 }
 
+function useGoldFloralSrc() {
+  const [goldSrc, setGoldSrc] = useState<string>('');
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    let urlToRevoke: string | null = null;
+
+    loadProcessedAsset(GOLD_FLORAL_SOURCE, processGoldLineArt)
+      .then((result) => {
+        if (!active) {
+          if (result.shouldRevoke) URL.revokeObjectURL(result.url);
+          return;
+        }
+        if (result.shouldRevoke) urlToRevoke = result.url;
+        setGoldSrc(result.url);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+
+    return () => {
+      active = false;
+      if (urlToRevoke) URL.revokeObjectURL(urlToRevoke);
+    };
+  }, []);
+
+  return { goldSrc, failed };
+}
+
+/**
+ * Four-corner gold line-art floral frame for the second page invitation card,
+ * matching the classic symmetrical corner layout of the reference card.
+ */
+export function CardFloralCorners() {
+  const { goldSrc, failed } = useGoldFloralSrc();
+
+  if (failed || !goldSrc) {
+    return null;
+  }
+
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 overflow-hidden z-20"
+      aria-hidden="true"
+    >
+      {/* Top-Left */}
+      <img
+        src={goldSrc}
+        alt=""
+        className="absolute top-0 left-0 w-[40%] sm:w-[34%] max-w-[215px] h-auto select-none -translate-x-[18%] -translate-y-[22%] scale-y-[-1] opacity-85"
+      />
+      {/* Top-Right */}
+      <img
+        src={goldSrc}
+        alt=""
+        className="absolute top-0 right-0 w-[40%] sm:w-[34%] max-w-[215px] h-auto select-none translate-x-[18%] -translate-y-[22%] scale-[-1] opacity-85"
+      />
+      {/* Bottom-Left */}
+      <img
+        src={goldSrc}
+        alt=""
+        className="absolute bottom-0 left-0 w-[40%] sm:w-[34%] max-w-[215px] h-auto select-none -translate-x-[18%] translate-y-[22%] opacity-85"
+      />
+      {/* Bottom-Right */}
+      <img
+        src={goldSrc}
+        alt=""
+        className="absolute bottom-0 right-0 w-[40%] sm:w-[34%] max-w-[215px] h-auto select-none translate-x-[18%] translate-y-[22%] scale-x-[-1] opacity-85"
+      />
+    </div>
+  );
+}
+
 /**
  * Botanical four-corner frame built from the standalone floral clusters:
  * - Top-left & bottom-right: marigold, white jasmine, chamomile & olive foliage
